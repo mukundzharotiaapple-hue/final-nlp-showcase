@@ -1,0 +1,9 @@
+Flask
+nltk
+scikit-learn
+networkx
+torch
+transformers
+Pillow
+pytesseract
+gunicorn

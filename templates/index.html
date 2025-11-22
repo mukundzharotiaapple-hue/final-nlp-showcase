@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python NLP Showcase</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Light mode variables (default) */
+        :root {
+            --bg-main: #f8fafc; /* slate-50 */
+            --bg-card: #ffffff; /* white */
+            --bg-input: #f1f5f9; /* slate-100 */
+            --text-main: #334155; /* slate-700 */
+            --text-light: #64748b; /* slate-500 */
+            --text-heading: #0f172a; /* slate-900 */
+            --border-color: #e2e8f0; /* slate-200 */
+            --primary-btn-bg: #4f46e5; /* indigo-600 */
+            --primary-btn-hover: #4338ca; /* indigo-700 */
+        }
+
+        /* Dark mode variables */
+        .dark {
+            --bg-main: #0f172a; /* slate-900 */
+            --bg-card: #1e293b; /* slate-800 */
+            --bg-input: #334155; /* slate-700 */
+            --text-main: #cbd5e1; /* slate-300 */
+            --text-light: #94a3b8; /* slate-400 */
+            --text-heading: #f8fafc; /* slate-50 */
+            --border-color: #334155; /* slate-700 */
+            --primary-btn-bg: #6366f1; /* indigo-500 */
+            --primary-btn-hover: #4f46e5; /* indigo-600 */
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .card { background-color: var(--bg-card); border-color: var(--border-color); }
+        .input-area { background-color: var(--bg-input); border-color: var(--border-color); color: var(--text-main); }
+        .input-area::placeholder { color: var(--text-light); }
+        h1, h2, h3, h4, h5, h6 { color: var(--text-heading); }
+        .text-light { color: var(--text-light); }
+        .primary-btn { background-color: var(--primary-btn-bg); }
+        .primary-btn:hover { background-color: var(--primary-btn-hover); }
+
+        .chat-bubble-user { background-color: var(--primary-btn-bg); }
+        .chat-bubble-bot { background-color: var(--bg-input); }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="min-h-screen p-4 sm:p-6 lg:p-8">
+        <div class="max-w-7xl mx-auto">
+            <header class="flex items-center justify-between mb-6">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Python NLP Showcase</h1>
+                    <p class="text-light">Summarization Techniques, OCR & AI Chatbot</p>
+                </div>
+                <!-- Theme Switcher Dropdown -->
+                <div class="relative" id="theme-switcher">
+                    <button id="theme-button" class="p-2 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                        <svg id="theme-icon-light" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m4.93 17.66 1.41-1.41"/><path d="m17.66 4.93 1.41-1.41"/></svg>
+                        <svg id="theme-icon-dark" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon hidden"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    </button>
+                    <div id="theme-options" class="hidden absolute right-0 mt-2 w-32 bg-white dark:bg-slate-700 rounded-md shadow-lg ring-1 ring-black ring-opacity-5 py-1">
+                        <a href="#" data-theme="light" class="block px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-600">Light</a>
+                        <a href="#" data-theme="dark" class="block px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-600">Dark</a>
+                        <a href="#" data-theme="system" class="block px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-600">System</a>
+                    </div>
+                </div>
+            </header>
+
+            <main class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Left Column -->
+                <div class="flex flex-col space-y-6">
+                    <div class="card p-5 rounded-lg border shadow-sm">
+                        <h2 class="text-lg font-semibold mb-3">1. Paste Text or Upload Screenshot</h2>
+                        <button id="upload-btn" class="w-full border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg p-4 text-center hover:border-indigo-500 hover:text-indigo-500 transition mb-3">
+                            <span id="upload-text">Upload Screenshot to Extract Text</span>
+                            <div id="upload-loader" class="hidden items-center justify-center">
+                                <div class="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
+                                <span class="ml-2 text-sm">Extracting text...</span>
+                            </div>
+                        </button>
+                        <input type="file" id="screenshot-input" class="hidden" accept="image/*">
+                        <textarea id="text-input" class="input-area w-full h-48 p-3 rounded-md resize-y focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="...or paste text here. Extracted text will also appear here."></textarea>
+                    </div>
+                    
+                    <div class="card p-5 rounded-lg border shadow-sm">
+                        <h2 class="text-lg font-semibold mb-3">2. Choose a Summarization Method</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <button class="summarize-btn p-3 rounded-md bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 transition" data-method="tfidf">TF-IDF (Classic)</button>
+                            <button class="summarize-btn p-3 rounded-md bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 transition" data-method="textrank">TextRank (Graph-based)</button>
+                            <button class="summarize-btn primary-btn text-white p-3 rounded-md transition" data-method="transformers">Deep Learning (BART)</button>
+                        </div>
+                    </div>
+
+                    <div class="card p-5 rounded-lg border shadow-sm">
+                        <h2 class="text-lg font-semibold mb-3">3. Generated Summary</h2>
+                        <div id="summary-output" class="input-area w-full min-h-[12rem] p-3 rounded-md overflow-y-auto">
+                            <p class="text-light">Your summary will appear here...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: AI Chatbot -->
+                <div class="card p-5 rounded-lg border shadow-sm flex flex-col h-[85vh] max-h-[750px]">
+                    <h2 class="text-lg font-semibold">4. Ask a Follow-up Question</h2>
+                    <p class="text-light text-sm mb-3">The AI will use the original text as context.</p>
+                    <div id="chat-window" class="flex-grow input-area rounded-lg p-4 overflow-y-auto space-y-4">
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-full bg-slate-700 dark:bg-slate-600 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8V4H8m0 4h8m-8 4h5m-5 4h8m2-8l-3-3-3 3m5 0v12a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V12a2 2 0 002 2z"></path></svg>
+                            </div>
+                            <div class="chat-bubble-bot p-3 rounded-lg">
+                                <p class="text-sm">Hello! Summarize some text and I'll be ready to answer your questions about it.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center">
+                        <input type="text" id="chat-input" class="input-area flex-grow p-3 rounded-l-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Ask about the text..." disabled>
+                        <button id="chat-send-btn" class="primary-btn text-white p-3 rounded-r-md transition" disabled>Send</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- UI Elements ---
+            const textInput = document.getElementById('text-input');
+            const summaryOutput = document.getElementById('summary-output');
+            const summarizeBtns = document.querySelectorAll('.summarize-btn');
+            const uploadBtn = document.getElementById('upload-btn');
+            const uploadText = document.getElementById('upload-text');
+            const uploadLoader = document.getElementById('upload-loader');
+            const screenshotInput = document.getElementById('screenshot-input');
+            const chatWindow = document.getElementById('chat-window');
+            const chatInput = document.getElementById('chat-input');
+            const chatSendBtn = document.getElementById('chat-send-btn');
+            
+            let originalText = "";
+
+            // --- Theme Switcher Logic ---
+            const themeSwitcher = document.getElementById('theme-switcher');
+            const themeButton = document.getElementById('theme-button');
+            const themeOptions = document.getElementById('theme-options');
+            const lightIcon = document.getElementById('theme-icon-light');
+            const darkIcon = document.getElementById('theme-icon-dark');
+
+            const applyTheme = (theme) => {
+                if (theme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                    lightIcon.classList.add('hidden');
+                    darkIcon.classList.remove('hidden');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    lightIcon.classList.remove('hidden');
+                    darkIcon.classList.add('hidden');
+                }
+            };
+
+            const getSystemTheme = () => {
+                return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            };
+            
+            const loadTheme = () => {
+                const savedTheme = localStorage.getItem('theme');
+                if (savedTheme && savedTheme !== 'system') {
+                    applyTheme(savedTheme);
+                } else {
+                    applyTheme(getSystemTheme());
+                }
+            };
+
+            loadTheme();
+
+            themeButton.addEventListener('click', () => {
+                themeOptions.classList.toggle('hidden');
+            });
+
+            themeOptions.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = e.target.closest('a');
+                if (target) {
+                    let newTheme = target.getAttribute('data-theme');
+                    localStorage.setItem('theme', newTheme);
+                    if (newTheme === 'system') {
+                        applyTheme(getSystemTheme());
+                    } else {
+                        applyTheme(newTheme);
+                    }
+                    themeOptions.classList.add('hidden');
+                }
+            });
+
+             window.addEventListener('click', (e) => {
+                if (!themeSwitcher.contains(e.target)) {
+                    themeOptions.classList.add('hidden');
+                }
+            });
+
+
+            // --- OCR Logic ---
+            uploadBtn.addEventListener('click', () => screenshotInput.click());
+            screenshotInput.addEventListener('change', async (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                uploadText.classList.add('hidden');
+                uploadLoader.classList.remove('hidden');
+                uploadBtn.disabled = true;
+
+                const formData = new FormData();
+                formData.append('screenshot', file);
+
+                try {
+                    const response = await fetch('/extract_text', { method: 'POST', body: formData });
+                    const data = await response.json();
+                    if (response.ok) {
+                        textInput.value = data.text || "Error: Extracted text was empty. Please check the image and try again.";
+                    } else {
+                        textInput.value = `Error: ${data.error || "Unknown server error."}`;
+                    }
+                } catch (error) {
+                    textInput.value = 'An unexpected server error occurred during upload. Please check server logs.';
+                } finally {
+                    uploadText.classList.remove('hidden');
+                    uploadLoader.classList.add('hidden');
+                    uploadBtn.disabled = false;
+                    screenshotInput.value = ''; // Reset file input
+                }
+            });
+
+            // --- Summarization Logic ---
+            summarizeBtns.forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const text = textInput.value.trim();
+                    const method = btn.getAttribute('data-method');
+                    if (!text) {
+                        summaryOutput.innerHTML = '<p class="text-red-500">Please enter some text to summarize.</p>';
+                        return;
+                    }
+
+                    summaryOutput.innerHTML = '<p class="text-light">Summarizing...</p>';
+                    originalText = text; // Save context for chatbot
+
+                    try {
+                        const response = await fetch('/summarize', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ text, method }),
+                        });
+                        const data = await response.json();
+                        if (response.ok) {
+                            summaryOutput.textContent = data.summary;
+                            chatInput.disabled = false;
+                            chatSendBtn.disabled = false;
+                        } else {
+                            summaryOutput.innerHTML = `<p class="text-red-500">Error: ${data.error}</p>`;
+                        }
+                    } catch (error) {
+                        summaryOutput.innerHTML = '<p class="text-red-500">An unexpected server error occurred. Please check the server logs.</p>';
+                    }
+                });
+            });
+            
+            // --- Chatbot Logic ---
+            const handleChat = async () => {
+                const question = chatInput.value.trim();
+                if (!question || !originalText) return;
+                
+                addChatMessage(question, 'user');
+                chatInput.value = '';
+                chatInput.disabled = true;
+                chatSendBtn.disabled = true;
+
+                try {
+                    const response = await fetch('/chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ question, context: originalText }),
+                    });
+                    const data = await response.json();
+                    if(response.ok) {
+                        addChatMessage(data.answer, 'bot');
+                    } else {
+                        addChatMessage(`Error: ${data.error}`, 'bot');
+                    }
+                } catch (error) {
+                    addChatMessage('An unexpected server error occurred. Please check the server logs.', 'bot');
+                } finally {
+                    chatInput.disabled = false;
+                    chatSendBtn.disabled = false;
+                    chatInput.focus();
+                }
+            };
+            
+            chatSendBtn.addEventListener('click', handleChat);
+            chatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleChat();
+                }
+            });
+
+            function addChatMessage(message, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `flex items-start gap-3 ${sender === 'user' ? 'justify-end' : ''}`;
+                
+                let bubbleClass = sender === 'user' ? 'chat-bubble-user text-white' : 'chat-bubble-bot';
+                let content = `<div class="${bubbleClass} p-3 rounded-lg"><p class="text-sm">${message}</p></div>`;
+
+                // Simplified icons for theme compatibility
+                let iconUser = `<div class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-600 flex-shrink-0"></div>`;
+                let iconBot = `<div class="w-8 h-8 rounded-full bg-slate-700 dark:bg-slate-600 flex-shrink-0"></div>`;
+
+                if (sender === 'user') {
+                    messageDiv.innerHTML = content + iconUser;
+                } else {
+                    messageDiv.innerHTML = iconBot + content;
+                }
+                chatWindow.appendChild(messageDiv);
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+            }
+
+        });
+    </script>
+</body>
+</html>
